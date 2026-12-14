@@ -13,7 +13,7 @@ Fetches posts from your social media platforms and save them as custom WordPress
 
 ## Features
 
-- **OAuth 2.0 authentication** with Meta — App ID/Secret stored securely, access token encrypted (AES-256-CBC + HMAC-SHA256 encrypt-then-MAC)
+- **Facebook login relayed by the Hylbee proxy server** (`social-proxy.hylbee.pro`) — the Meta app is managed by Hylbee, so you do not create one. A Hylbee licence key is required; licence key and access token are stored encrypted (AES-256-CBC + HMAC-SHA256 encrypt-then-MAC)
 - **Facebook** — fetch posts from public pages (no admin rights required)
 - **Instagram** — fetch posts from your own Business accounts (direct) or from any public Business account (Business Discovery)
 - **Custom Post Type** `social_post` with rich metadata (platform, likes, author, permalink, media, video, gallery)
@@ -21,7 +21,7 @@ Fetches posts from your social media platforms and save them as custom WordPress
 - **Incremental sync** — only fetches new posts since the last run
 - **WP-Cron scheduling** — hourly, every 6 h, every 12 h, or daily
 - **Rate-limit back-off** — exponential back-off from 15 min to 4 h when the API throttles requests
-- **Elementor dynamic tags** — 7 tags to display social post data inside Elementor templates
+- **Elementor dynamic tags** — 8 tags to display social post data inside Elementor templates
 - **Admin UI** — four-tab settings page: API connection, sources, sync, advanced
 - **Sync lock** — prevents concurrent syncs; manual unlock available
 
@@ -34,9 +34,15 @@ Fetches posts from your social media platforms and save them as custom WordPress
 | WordPress | 6.0 |
 | PHP | 8.0 |
 | Elementor *(optional)* | any recent version |
-| Meta Developer App | with the permissions listed below |
+| Hylbee licence key | obtained from Hylbee by e-mail (see below) |
 
-### Required Meta App Permissions
+### Licence key
+
+A Hylbee licence key is required to enable the Facebook connection. For now, licence keys are obtained by e-mail: write to [contact@hylbee.fr](mailto:contact@hylbee.fr).
+
+### Meta permissions requested at login
+
+You do not create or configure a Meta app. When you connect with Facebook, the login goes through the Hylbee Meta app, which requests these permissions:
 
 `public_profile`, `pages_show_list`, `pages_read_engagement`, `instagram_basic`, `instagram_content_publish`
 
@@ -58,11 +64,15 @@ Fetches posts from your social media platforms and save them as custom WordPress
 
 ### 1 — API tab
 
-1. Enter your **Meta App ID** and **App Secret** (Settings > Social Posts Sync > Configuration API).
-2. Copy the **Callback URI** shown on that screen and add it to your Meta App's Valid OAuth Redirect URIs.
-3. Click **Connect with Meta** and complete the OAuth flow.
+The Meta app is managed by Hylbee and the OAuth flow is relayed by the Hylbee proxy server (`https://social-proxy.hylbee.pro`): there is no Meta app, App ID, App Secret or Callback URI to configure.
 
-The connected account name and token expiry date are shown once you are authenticated. The plugin warns you 7 days before the token expires.
+1. Get a licence key from Hylbee by e-mail ([contact@hylbee.fr](mailto:contact@hylbee.fr)).
+2. Go to **Settings > Social Posts Sync > API Configuration**, enter the key in the **License key** field and click **Save license**. The key is validated against the proxy before it is stored.
+3. In the **Facebook Connection** section, click **Connect with Facebook** and complete the login. This button only appears once a licence key is saved.
+
+The connected account name and token expiry date are shown once you are authenticated. The plugin warns you 7 days before the token expires, and a daily task refreshes the token through the proxy when it is about to expire.
+
+**Disconnect** removes the stored access token. **Disconnect license** revokes the licence on the proxy for your domain and deletes the local key.
 
 ### 2 — Sources tab
 
@@ -124,18 +134,18 @@ Posts are saved as the `social_post` post type and tagged with the `scps_platfor
 
 ## Elementor Dynamic Tags
 
-When Elementor is active, the plugin registers a **Social Posts Sync** group with 7 dynamic tags usable inside any Elementor template applied to `social_post`:
+When Elementor is active, the plugin registers a **Social Posts Sync** group with 8 dynamic tags usable inside any Elementor template applied to `social_post`:
 
-| Tag | Output |
-|---|---|
-| Lien vers post | URL — original post permalink |
-| Plateforme | Text — `facebook` / `instagram` |
-| Date pub. | Text — formatted publication date |
-| Nom page/compte | Text — author name |
-| Avatar | Image — author avatar |
-| Likes | Number — like count |
-| URL vidéo | URL — video URL |
-| Galerie | Gallery — sideloaded media attachments |
+| Tag (en_US title) | Tag ID | Output |
+|---|---|---|
+| Original Post Link | `scps-permalink` | URL — original post permalink |
+| Social Platform | `scps-platform` | Text — `facebook` / `instagram` |
+| Original Publication Date | `scps-published-at` | Text — formatted publication date |
+| Page / Account Name | `scps-author-name` | Text — author name |
+| Page / Account Avatar | `scps-author-avatar` | Image — author avatar |
+| Like Count | `scps-likes-count` | Number — like count |
+| Video URL | `scps-video-url` | URL — video URL |
+| Post Images | `scps-gallery` | Gallery — sideloaded media attachments |
 
 ---
 

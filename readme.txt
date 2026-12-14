@@ -16,7 +16,7 @@ Sync Facebook Pages and Instagram Business accounts to WordPress via the Meta Gr
 
 = Features =
 
-* OAuth 2.0 authentication with Meta — App ID/Secret stored securely, access token encrypted (AES-256-CBC + HMAC-SHA256 encrypt-then-MAC)
+* Facebook login relayed by the Hylbee proxy server (`social-proxy.hylbee.pro`) — the Meta app is managed by Hylbee, no Meta app to create. A Hylbee licence key is required; licence key and access token are stored encrypted (AES-256-CBC + HMAC-SHA256 encrypt-then-MAC)
 * Facebook — fetch posts from public pages (no admin rights required)
 * Instagram — fetch posts from your own Business accounts (direct) or from any public Business account (Business Discovery)
 * Custom Post Type `social_post` with rich metadata (platform, likes, author, permalink, media, video, gallery)
@@ -24,7 +24,7 @@ Sync Facebook Pages and Instagram Business accounts to WordPress via the Meta Gr
 * Incremental sync — only fetches new posts since the last run
 * WP-Cron scheduling — hourly, every 6 h, every 12 h, or daily
 * Rate-limit back-off — exponential back-off from 15 min to 4 h when the API throttles requests
-* Elementor dynamic tags — 7 tags to display social post data inside Elementor templates
+* Elementor dynamic tags — 8 tags to display social post data inside Elementor templates
 * Admin UI — four-tab settings page: API connection, sources, sync, advanced
 * Sync lock — prevents concurrent syncs; manual unlock available
 
@@ -38,9 +38,13 @@ Sync Facebook Pages and Instagram Business accounts to WordPress via the Meta Gr
 
 = API tab =
 
-1. Enter your Meta App ID and App Secret (Settings > Social Posts Sync > Configuration API).
-2. Copy the Callback URI shown on that screen and add it to your Meta App's Valid OAuth Redirect URIs.
-3. Click Connect with Meta and complete the OAuth flow.
+You do not need to create a Meta app. The Meta app is managed by Hylbee, and the OAuth flow goes through the Hylbee proxy server.
+
+1. Get a licence key from Hylbee (see "How do I get a licence key?" in the FAQ below).
+2. Go to Settings > Social Posts Sync > API Configuration, enter the key in the "License key" field and click Save license. The key is checked against the Hylbee proxy before it is stored.
+3. In the "Facebook Connection" section, click Connect with Facebook and complete the login. Without a saved licence key, this button is not shown.
+
+Once connected, the account name and token expiry date are displayed. The plugin warns you 7 days before the token expires and refreshes it daily through the proxy when it is about to expire. "Disconnect license" revokes the licence on the proxy for your domain and removes the local key.
 
 = Sources tab =
 
@@ -61,9 +65,17 @@ Add the Facebook pages or Instagram accounts you want to sync by numeric page ID
 
 == Frequently Asked Questions ==
 
-= What Meta App permissions are required? =
+= What Meta permissions are requested? =
 
-`public_profile`, `pages_show_list`, `pages_read_engagement`, `instagram_basic`, `instagram_content_publish`
+You do not configure a Meta app yourself. When you connect with Facebook, the login goes through the Hylbee Meta app, which requests these permissions: `public_profile`, `pages_show_list`, `pages_read_engagement`, `instagram_basic`, `instagram_content_publish`
+
+= How do I get a licence key? =
+
+Send an e-mail to contact@hylbee.fr to request a licence key.
+
+= Is a licence key required? =
+
+Yes. The Facebook connection is only available once a valid licence key has been saved in the API Configuration tab.
 
 = Does the plugin work without Elementor? =
 
